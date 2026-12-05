@@ -1,23 +1,18 @@
 from __future__ import annotations
 
-import re
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import replace
 from functools import partial
 
 from voice_core.commands import CommandRules, Recognition
 from voice_core.listening import Heard
-from voice_core.spelling import run_together
+from voice_core.spelling import run_together, spoken_words
 
 _WHAT_A_MICROPHONE_CLICK_IS_READ_AS = frozenset({"the", "and", "a", "uh", "um", "oh"})
 
 
-def _words(text: str) -> list[str]:
-    return re.findall(r"[a-z]+|\d+", text.lower())
-
-
 def _without_clicks(text: str) -> str:
-    words = _words(text)
+    words = spoken_words(text)
     while words and words[0] in _WHAT_A_MICROPHONE_CLICK_IS_READ_AS:
         words = words[1:]
     while words and words[-1] in _WHAT_A_MICROPHONE_CLICK_IS_READ_AS:
