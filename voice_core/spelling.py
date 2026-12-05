@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from collections.abc import Sequence
 
 _UNITS = {word: value for value, word in enumerate([
@@ -28,3 +29,7 @@ def numbers_as_digits(words: Sequence[str]) -> list[str]:
         else:
             out.append(word)
     return out
+
+
+def run_together(text: str | None) -> str:
+    return "".join(numbers_as_digits(re.findall(r"[a-z]+|\d+", (text or "").lower())))
