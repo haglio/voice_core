@@ -7,17 +7,13 @@ from functools import partial
 
 from voice_core.commands import CommandRules, Recognition
 from voice_core.listening import Heard
-from voice_core.spelling import numbers_as_digits
+from voice_core.spelling import run_together
 
 _WHAT_A_MICROPHONE_CLICK_IS_READ_AS = frozenset({"the", "and", "a", "uh", "um", "oh"})
 
 
 def _words(text: str) -> list[str]:
     return re.findall(r"[a-z]+|\d+", text.lower())
-
-
-def _squashed(text: str) -> str:
-    return "".join(numbers_as_digits(_words(text)))
 
 
 def _without_clicks(text: str) -> str:
@@ -31,9 +27,9 @@ def _without_clicks(text: str) -> str:
 
 def chosen_among(reading: str, candidates: Sequence[str], *,
                  written: Callable[[str], str | None] | None = None) -> str | None:
-    readings = {_squashed(reading), _squashed(_without_clicks(reading))}
+    readings = {run_together(reading), run_together(_without_clicks(reading))}
     for phrase in candidates:
-        spellings = [_squashed(spelling) for spelling in (phrase, written(phrase) if written else None)
+        spellings = [run_together(spelling) for spelling in (phrase, written(phrase) if written else None)
                      if spelling]
         if any(_is_repeated(heard, said) for heard in readings for said in spellings):
             return phrase
