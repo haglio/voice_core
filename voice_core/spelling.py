@@ -31,5 +31,9 @@ def numbers_as_digits(words: Sequence[str]) -> list[str]:
     return out
 
 
+def spoken_words(text: str | None) -> list[str]:
+    return re.findall(r"[a-z]+|\d+", (text or "").lower())
+
+
 def run_together(text: str | None) -> str:
-    return "".join(numbers_as_digits(re.findall(r"[a-z]+|\d+", (text or "").lower())))
+    return "".join(numbers_as_digits(spoken_words(text)))
